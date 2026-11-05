@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+admin_config.json
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.pyc
+*.tar.gz
+*.zip
+*.backup*
+*.before-*
+netlify-site/
