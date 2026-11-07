@@ -4,7 +4,10 @@ import sqlite3, json, os, uuid
 from functools import wraps
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(BASE, "ambe_mobile.db")
+DATA_DIR = os.environ.get("DATA_DIR", BASE)
+os.makedirs(DATA_DIR, exist_ok=True)
+DB = os.path.join(DATA_DIR, "ambe_mobile.db")
+UPLOAD_DIR = os.path.join(DATA_DIR, "images", "uploads")
 CONFIG = os.path.join(BASE, "admin_config.json")
 
 app = Flask(__name__)
@@ -82,6 +85,9 @@ def files(path):
 
     if path in allowed_root_files:
         return send_from_directory(BASE, path)
+
+    if path.startswith("images/uploads/") and ".." not in path.split("/"):
+        return send_from_directory(UPLOAD_DIR, path[len("images/uploads/"):])
 
     if path.startswith("images/") and ".." not in path.split("/"):
         return send_from_directory(BASE, path)
@@ -238,7 +244,7 @@ def upload_image():
     if not valid:
         return jsonify({"error": "Invalid image file"}), 400
 
-    folder = os.path.join(BASE, "images", "uploads")
+    folder = UPLOAD_DIR
     os.makedirs(folder, exist_ok=True)
     filename = uuid.uuid4().hex + ext
     with open(os.path.join(folder, filename), "wb") as f:
@@ -247,4 +253,4 @@ def upload_image():
     return jsonify({"success": True, "image": "images/uploads/" + filename}), 201
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=8000, debug=False)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), debug=False)
